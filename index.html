@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero City</title>
+<style>
+html,body{margin:0;height:100%;background:#111;font-family:monospace;color:#fff;overflow:hidden}
+canvas{display:block;image-rendering:pixelated;cursor:crosshair}
+#login{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#1a1a2e;z-index:9}
+#login input,#login select{padding:8px;font:inherit;width:220px}
+#login button{padding:8px 16px;font:inherit;cursor:pointer}
+#hud{position:fixed;left:10px;top:10px;width:230px;pointer-events:none;text-shadow:1px 1px #000;font-size:13px}
+.bar{width:200px;height:8px;background:#333;margin:3px 0}
+.bar i{display:block;height:100%}
+#hero{position:fixed;right:10px;top:10px}
+#skills{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
+.sk{width:110px;padding:6px;background:rgba(20,20,20,.8);border:2px solid #888;text-align:center;font-size:12px}
+.sk.lock{opacity:.4}
+#toast{position:fixed;top:35%;left:50%;transform:translateX(-50%);font-size:20px;text-shadow:2px 2px #000;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="login">
+  <select id="lang"><option value="it">Italiano</option><option value="en">English</option><option value="zh">中文</option></select>
+  <input id="nm" placeholder="Nome" maxlength="16">
+  <input id="pw" type="password" placeholder="Password">
+  <button id="bl">Accedi</button>
+  <button id="br">Registrati</button>
+  <div id="le" style="color:#ff8a80"></div>
+</div>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="hero"><select id="hs"></select></div>
+<div id="skills"></div>
+<div id="toast"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/game.js"></script>
+</body>
+</html>
