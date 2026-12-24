@@ -1,15 +1,17 @@
 const express=require('express'),http=require('http'),crypto=require('crypto'),fs=require('fs'),path=require('path');
 const {Server}=require('socket.io');
 const app=express(),srv=http.createServer(app),io=new Server(srv);
+app.set('trust proxy',1); // dietro il proxy di Render l'IP reale è quello del client
 app.use(express.json());
 app.use(express.static(path.join(__dirname,'public')));
 
 // ---------- account (file JSON, password hashata con scrypt) ----------
 const DIR=process.env.DATA_DIR||path.join(__dirname,'data');
-fs.mkdirSync(DIR,{recursive:true});
+try{fs.mkdirSync(DIR,{recursive:true});}catch(e){console.warn('DATA_DIR non creabile:',e.message);}
 const UF=path.join(DIR,'users.json');
-const users=fs.existsSync(UF)?JSON.parse(fs.readFileSync(UF,'utf8')):{};
-const saveUsers=()=>fs.writeFileSync(UF,JSON.stringify(users));
+let users={};
+try{users=fs.existsSync(UF)?JSON.parse(fs.readFileSync(UF,'utf8')):{};}catch(e){console.warn('users.json non leggibile, parto vuoto:',e.message);}
+const saveUsers=()=>{try{const tmp=UF+'.tmp';fs.writeFileSync(tmp,JSON.stringify(users));fs.renameSync(tmp,UF);}catch(e){console.warn('Salvataggio account fallito:',e.message);}};
 const tokens=new Map();
 const hashPw=(p,s)=>crypto.scryptSync(p,s,32).toString('hex');
 const issue=(n,res)=>{const t=crypto.randomUUID();tokens.set(t,n);res.json({token:t,name:n});};
@@ -250,4 +252,6 @@ setInterval(()=>{
   dirty.clear();
 },50);
 
-srv.listen(process.env.PORT||3000,()=>console.log('Hero City su porta',process.env.PORT||3000));
+const PORT=process.env.PORT||3000;
+srv.listen(PORT,'0.0.0.0',()=>console.log('Hero City su porta',PORT));
+process.on('SIGTERM',()=>{saveUsers();srv.close(()=>process.exit(0));});
